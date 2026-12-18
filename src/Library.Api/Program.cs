@@ -16,6 +16,7 @@ builder.Services.AddSingleton(new FineCalculator(ratePerDay: 10m, maxFine: 500m)
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<LoanService>();
+builder.Services.AddScoped<CatalogService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
