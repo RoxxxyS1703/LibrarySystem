@@ -26,7 +26,7 @@
 LibrarySystem.sln
 ├── src/
 │   ├── Library.DAL/        — слой доступа к данным: сущности, LibraryDbContext, IRepository<T>, Repository<T>, UnitOfWork
-│   ├── Library.BLL/        — бизнес-логика: LoanService, FineCalculator, UserService, PasswordHasher
+│   ├── Library.BLL/        — бизнес-логика: LoanService, FineCalculator, CatalogService, UserService, PasswordHasher
 │   ├── Library.Api/        — REST API (контроллеры /user, /api/books, /api/loans), Swagger
 │   └── Lab2.Interfaces/    — ЛР2, часть 1: задачи на интерфейсы C#
 ├── tests/Library.Tests/    — модульные (xUnit + Moq) и интеграционные (SQLite in-memory) тесты
@@ -52,7 +52,7 @@ bash scripts/api-demo.sh                       # CRUD /user через curl (API
 dotnet test tests/Library.Tests /p:CollectCoverage=true "/p:Include=[Library.BLL]*" /p:Threshold=100
 ```
 
-71 тест, покрытие слоя бизнес-логики `Library.BLL` — 100% по строкам, ветвям и методам.
+80 тестов (модульные xUnit + Moq, интеграционные на SQLite, тест производительности), покрытие слоя бизнес-логики `Library.BLL` — 100% по строкам, ветвям и методам.
 Порог 100% проверяется в CI: если покрытие упадёт, сборка станет красной.
 
 ## REST API пользователей (ЛР2, часть 3)
@@ -72,4 +72,4 @@ dotnet test tests/Library.Tests /p:CollectCoverage=true "/p:Include=[Library.BLL
 | 1 | Структура проекта ИС | `src/Library.DAL`, `src/Library.BLL`, `src/Library.Api`, `docs/er.png`, `docs/components.png`, `docs/usecase.png` |
 | 2 | Интерфейсы, «Репозиторий», JSON | `src/Lab2.Interfaces`, `src/Library.DAL/IRepository.cs`, `src/Library.DAL/Repository.cs`, `src/Library.Api/Controllers/UsersController.cs` |
 | 3 | IDEF0 и UML/ER | `docs/idef0_*.png`, `docs/classes_*.png` |
-| 4 | Модульные тесты, покрытие, CI | `tests/Library.Tests`, `.github/workflows/ci.yml` |
+| 4 | Рефакторинг, модульные тесты, покрытие, CI | `src/Library.BLL/CatalogService.cs`, `tests/Library.Tests`, `.github/workflows/ci.yml` |
