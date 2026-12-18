@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v4
+
+      - name: Установить .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Восстановить зависимости
+        run: dotnet restore
+
+      - name: Собрать решение
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Тесты и покрытие (порог 100% для Library.BLL)
+        run: >
+          dotnet test tests/Library.Tests --no-build --configuration Release
+          --logger "trx;LogFileName=test-results.trx"
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=cobertura
+          /p:CoverletOutput=./TestResults/coverage.cobertura.xml
+          "/p:Include=[Library.BLL]*"
+          /p:Threshold=100
+          "/p:ThresholdType=line%2Cbranch%2Cmethod"
+
+      - name: HTML-отчёт о покрытии
+        if: always()
+        uses: danielpalme/ReportGenerator-GitHub-Action@5
+        with:
+          reports: tests/Library.Tests/TestResults/coverage.cobertura.xml
+          targetdir: coverage-report
+          reporttypes: Html;MarkdownSummaryGithub
+
+      - name: Сводка покрытия на странице запуска
+        if: always()
+        run: cat coverage-report/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Сохранить отчёты
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-and-coverage-reports
+          path: |
+            coverage-report
+            tests/Library.Tests/TestResults
