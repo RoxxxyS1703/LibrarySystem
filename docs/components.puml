@@ -1,0 +1,32 @@
+@startuml components
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+title Диаграмма компонентов решения LibrarySystem
+
+actor "Клиент\n(браузер, Swagger,\ncurl, мобильное приложение)" as Client
+package "LibrarySystem.sln" {
+  package "Presentation Layer" {
+    component [Library.Api\nASP.NET Core Web API\nконтроллеры, Swagger] as Api
+  }
+  package "Business Logic Layer" {
+    component [Library.BLL\nLoanService, UserService,\nFineCalculator, PasswordHasher] as BLL
+  }
+  package "Data Access Layer" {
+    component [Library.DAL\nсущности, LibraryDbContext,\nрепозитории, Unit of Work] as DAL
+  }
+  component [Library.Tests\nxUnit + Moq, coverlet] as Tests
+  component [Lab2.Interfaces\nконсольное приложение\n(задачи на интерфейсы)] as Lab2
+}
+database "SQLite / MS SQL Server\nlibrary.db" as DB
+cloud "GitHub\nрепозиторий + Actions (CI)" as GH
+
+Client --> Api : HTTP / JSON
+Api --> BLL : вызов сервисов
+Api ..> DAL : DI (IUnitOfWork)
+BLL --> DAL : IUnitOfWork,\nIRepository<T>
+DAL --> DB : EF Core
+Tests ..> BLL : тестирует
+Tests ..> DAL : тестирует
+GH ..> Tests : dotnet test\nпри push / PR
+@enduml

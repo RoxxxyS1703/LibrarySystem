@@ -1,0 +1,120 @@
+@startuml er
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 50
+hide circle
+hide methods
+title ER-диаграмма базы данных ИС «Библиотека» (13 сущностей)
+
+entity "Genre\n(Жанр)" as Genre {
+  * Id : int <<PK>>
+  --
+  * Name : string
+}
+entity "Publisher\n(Издательство)" as Publisher {
+  * Id : int <<PK>>
+  --
+  * Name : string
+  City : string
+}
+entity "Author\n(Автор)" as Author {
+  * Id : int <<PK>>
+  --
+  * FullName : string
+  BirthYear : int
+  Country : string
+}
+entity "Book\n(Книга)" as Book {
+  * Id : int <<PK>>
+  --
+  * Title : string
+  * Isbn : string <<UQ>>
+  * Year : int
+  * GenreId : int <<FK>>
+  * PublisherId : int <<FK>>
+}
+entity "BookAuthor\n(Авторство)" as BookAuthor {
+  * BookId : int <<PK, FK>>
+  * AuthorId : int <<PK, FK>>
+}
+entity "BookCopy\n(Экземпляр)" as BookCopy {
+  * Id : int <<PK>>
+  --
+  * BookId : int <<FK>>
+  * InventoryNumber : string <<UQ>>
+  * Status : CopyStatus
+}
+entity "Reader\n(Читатель)" as Reader {
+  * Id : int <<PK>>
+  --
+  * FullName : string
+  * Email : string
+  Phone : string
+  * RegisteredAt : datetime
+  * IsBlocked : bool
+}
+entity "LibraryCard\n(Читательский билет)" as Card {
+  * Id : int <<PK>>
+  --
+  * ReaderId : int <<FK, UQ>>
+  * Number : string <<UQ>>
+  * IssuedAt : datetime
+  * ExpiresAt : datetime
+}
+entity "Employee\n(Сотрудник)" as Employee {
+  * Id : int <<PK>>
+  --
+  * FullName : string
+  * Position : string
+  UserId : int <<FK>>
+}
+entity "User\n(Учётная запись)" as User {
+  * Id : int <<PK>>
+  --
+  * Login : string <<UQ>>
+  * PassHash : string
+}
+entity "Loan\n(Выдача)" as Loan {
+  * Id : int <<PK>>
+  --
+  * CopyId : int <<FK>>
+  * ReaderId : int <<FK>>
+  * EmployeeId : int <<FK>>
+  * IssuedAt : datetime
+  * DueDate : datetime
+  ReturnedAt : datetime
+  * ProlongCount : int
+}
+entity "Reservation\n(Бронь)" as Reservation {
+  * Id : int <<PK>>
+  --
+  * BookId : int <<FK>>
+  * ReaderId : int <<FK>>
+  * CreatedAt : datetime
+  * Status : ReservationStatus
+}
+entity "Fine\n(Штраф)" as Fine {
+  * Id : int <<PK>>
+  --
+  * LoanId : int <<FK>>
+  * Amount : decimal
+  * IsPaid : bool
+}
+
+Genre ||--o{ Book
+Publisher ||--o{ Book
+Book ||--o{ BookAuthor
+Author ||--o{ BookAuthor
+Book ||--o{ BookCopy
+Book ||--o{ Reservation
+Reader ||--o{ Reservation
+Reader ||--|| Card
+Reader ||--o{ Loan
+BookCopy ||--o{ Loan
+Employee ||--o{ Loan
+User |o--o| Employee
+Loan ||--o| Fine
+@enduml

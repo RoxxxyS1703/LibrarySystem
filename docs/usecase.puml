@@ -1,0 +1,37 @@
+@startuml usecase
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+left to right direction
+title Диаграмма вариантов использования ИС «Библиотека»
+actor "Читатель" as R
+actor "Библиотекарь" as L
+actor "Администратор" as A
+rectangle "ИС «Библиотека»" {
+  usecase "Искать книги в каталоге" as UC1
+  usecase "Забронировать книгу" as UC2
+  usecase "Просмотреть свои выдачи\nи штрафы" as UC3
+  usecase "Зарегистрировать читателя" as UC4
+  usecase "Выдать книгу" as UC5
+  usecase "Принять книгу" as UC6
+  usecase "Продлить выдачу" as UC7
+  usecase "Начислить штраф" as UC8
+  usecase "Вести каталог и фонд" as UC9
+  usecase "Управлять учётными записями" as UC10
+  usecase "Сформировать отчёты" as UC11
+  usecase "Проверить лимит\nи блокировку" as UC12
+}
+R --> UC1
+R --> UC2
+R --> UC3
+R --> UC7
+L --> UC4
+L --> UC5
+L --> UC6
+L --> UC9
+L --> UC1
+A --> UC10
+A --> UC11
+UC5 ..> UC12 : <<include>>
+UC6 <.. UC8 : <<extend>>\n(есть просрочка)
+@enduml
