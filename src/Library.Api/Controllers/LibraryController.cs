@@ -1,38 +1,27 @@
 using Library.BLL;
-using Library.DAL;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Library.Api.Controllers;
 
-public record BookResponse(int Id, string Title, string Isbn, int Year, int AvailableCopies);
 public record IssueRequest(int ReaderId, int CopyId, int EmployeeId, int Days = 14);
 public record LoanResponse(int Id, int ReaderId, int CopyId, DateTime IssuedAt, DateTime DueDate, DateTime? ReturnedAt);
 
-/// <summary>Каталог книг.</summary>
+/// <summary>Каталог книг (после рефакторинга работает через CatalogService из слоя BLL).</summary>
 [ApiController]
 [Route("api/books")]
 public class BooksController : ControllerBase
 {
-    private readonly IUnitOfWork _uow;
+    private readonly CatalogService _catalog;
 
-    public BooksController(IUnitOfWork uow) => _uow = uow;
+    public BooksController(CatalogService catalog) => _catalog = catalog;
 
     /// <summary>Все книги или поиск по названию (?search=...).</summary>
     [HttpGet]
-    public IEnumerable<BookResponse> Get([FromQuery] string? search)
-    {
-        var books = string.IsNullOrWhiteSpace(search) ? _uow.Books.GetAll() : _uow.Books.SearchByTitle(search);
-        return books.Select(b => new BookResponse(b.Id, b.Title, b.Isbn, b.Year, _uow.Books.CountAvailableCopies(b.Id)));
-    }
+    public IReadOnlyList<BookInfo> Get([FromQuery] string? search) => _catalog.Search(search);
 
     /// <summary>Книга по id.</summary>
     [HttpGet("{id:int}")]
-    public ActionResult<BookResponse> Get(int id)
-    {
-        var b = _uow.Books.GetById(id);
-        if (b == null) return NotFound(new { error = $"Книга {id} не найдена." });
-        return new BookResponse(b.Id, b.Title, b.Isbn, b.Year, _uow.Books.CountAvailableCopies(b.Id));
-    }
+    public BookInfo Get(int id) => _catalog.Get(id);
 }
 
 /// <summary>Выдача и возврат книг.</summary>
