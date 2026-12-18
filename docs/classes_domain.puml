@@ -1,0 +1,100 @@
+@startuml classes_domain
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide circle
+title Диаграмма классов предметной области (UML), 14 классов
+class Genre {
+  +Id : int
+  +Name : string
+}
+class Publisher {
+  +Id : int
+  +Name : string
+  +City : string
+}
+class Author {
+  +Id : int
+  +FullName : string
+  +BirthYear : int?
+  +Country : string
+}
+class Book {
+  +Id : int
+  +Title : string
+  +Isbn : string
+  +Year : int
+}
+class BookAuthor {
+  +BookId : int
+  +AuthorId : int
+}
+class BookCopy {
+  +Id : int
+  +InventoryNumber : string
+  +Status : CopyStatus
+}
+enum CopyStatus {
+  Available
+  Loaned
+  Reserved
+  Lost
+}
+class Reader {
+  +Id : int
+  +FullName : string
+  +Email : string
+  +Phone : string
+  +RegisteredAt : DateTime
+  +IsBlocked : bool
+}
+class LibraryCard {
+  +Id : int
+  +Number : string
+  +IssuedAt : DateTime
+  +ExpiresAt : DateTime
+}
+class Employee {
+  +Id : int
+  +FullName : string
+  +Position : string
+}
+class User {
+  +Id : int
+  +Login : string
+  +PassHash : string
+}
+class Loan {
+  +Id : int
+  +IssuedAt : DateTime
+  +DueDate : DateTime
+  +ReturnedAt : DateTime?
+  +ProlongCount : int
+}
+class Reservation {
+  +Id : int
+  +CreatedAt : DateTime
+  +Status : ReservationStatus
+}
+class Fine {
+  +Id : int
+  +Amount : decimal
+  +IsPaid : bool
+}
+Genre "1" -- "0..*" Book
+Publisher "1" -- "0..*" Book
+Book "1" -- "0..*" BookAuthor
+Author "1" -- "0..*" BookAuthor
+Book "1" *-- "1..*" BookCopy
+BookCopy --> CopyStatus
+Reader "1" *-- "1" LibraryCard
+Reader "1" -- "0..*" Loan
+BookCopy "1" -- "0..*" Loan
+Employee "1" -- "0..*" Loan
+Employee "0..1" -- "0..1" User
+Loan "1" -- "0..1" Fine
+Reader "1" -- "0..*" Reservation
+Book "1" -- "0..*" Reservation
+@enduml

@@ -1,0 +1,83 @@
+@startuml classes_logic
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+title Диаграмма классов слоёв BLL и DAL (UML)
+package "Library.BLL" {
+  class LoanService {
+    +MaxActiveLoans : int = 5
+    +MaxLoanDays : int = 30
+    -_uow : IUnitOfWork
+    -_clock : IClock
+    -_fines : FineCalculator
+    +IssueBook(readerId, copyId, employeeId, days) : Loan
+    +ReturnBook(loanId) : decimal
+    +Prolong(loanId, extraDays) : DateTime
+  }
+  class FineCalculator {
+    +GraceDays : int = 1
+    +RatePerDay : decimal
+    +MaxFine : decimal
+    +OverdueDays(due, returned) : int
+    +Calculate(due, returned) : decimal
+  }
+  class UserService {
+    -_uow : IUnitOfWork
+    -_hasher : IPasswordHasher
+    +Create(login, passHash) : User
+    +Register(login, password) : User
+    +Authenticate(login, password) : bool
+    +Update(id, login, passHash) : User
+    +Delete(id) : void
+  }
+  interface IClock {
+    +Now : DateTime
+  }
+  class SystemClock
+  interface IPasswordHasher {
+    +Hash(password) : string
+    +Verify(password, hash) : bool
+  }
+  class Pbkdf2PasswordHasher
+}
+package "Library.DAL" {
+  interface "IRepository<T>" as IRepo {
+    +GetById(id) : T
+    +GetAll() : IEnumerable<T>
+    +Add(entity) : void
+    +Update(entity) : void
+    +Delete(id) : void
+    +Find(predicate) : IEnumerable<T>
+  }
+  interface IBookRepository {
+    +SearchByTitle(text)
+    +GetByAuthor(authorId)
+    +CountAvailableCopies(bookId)
+  }
+  class "Repository<T>" as Repo
+  class BookRepository
+  interface IUnitOfWork {
+    +Books : IBookRepository
+    +Readers : IReaderRepository
+    +Loans : IRepository<Loan>
+    +SaveChanges() : int
+  }
+  class UnitOfWork
+  class LibraryDbContext
+}
+IClock <|.. SystemClock
+IPasswordHasher <|.. Pbkdf2PasswordHasher
+IRepo <|.. Repo
+IRepo <|-- IBookRepository
+Repo <|-- BookRepository
+IBookRepository <|.. BookRepository
+IUnitOfWork <|.. UnitOfWork
+UnitOfWork o-- "1" LibraryDbContext
+UnitOfWork *-- "6" Repo
+LoanService --> IUnitOfWork
+LoanService --> IClock
+LoanService --> FineCalculator
+UserService --> IUnitOfWork
+UserService --> IPasswordHasher
+@enduml
