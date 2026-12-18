@@ -1,0 +1,52 @@
+### Тестовые запросы к REST API (Visual Studio / Rider / VS Code REST Client)
+@host = http://localhost:5080
+
+### Создать пользователя (формат из задания)
+POST {{host}}/user
+Content-Type: application/json
+
+{
+  "Login": "example_user",
+  "PassHash": "hashed_password"
+}
+
+### Получить пользователя по id
+GET {{host}}/user/1
+
+### Обновить пользователя
+PUT {{host}}/user/1
+Content-Type: application/json
+
+{
+  "Login": "example_user2",
+  "PassHash": "new_hashed_password"
+}
+
+### Удалить пользователя
+DELETE {{host}}/user/1
+
+### Ошибка: пустой логин -> 400
+POST {{host}}/user
+Content-Type: application/json
+
+{
+  "Login": "",
+  "PassHash": "x"
+}
+
+### Ошибка: несуществующий id -> 404
+GET {{host}}/user/999
+
+### Книги
+GET {{host}}/api/books?search=код
+
+### Выдать книгу
+POST {{host}}/api/loans
+Content-Type: application/json
+
+{
+  "ReaderId": 1,
+  "CopyId": 3,
+  "EmployeeId": 1,
+  "Days": 14
+}
